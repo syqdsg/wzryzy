@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王者荣耀资源导航</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 左侧分类导航样式 */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #8e0000, #b30000);
+            color: #fff;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .logo {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .search-box {
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            font-size: 14px;
+        }
+        
+        .categories {
+            padding: 0 10px;
+        }
+        
+        .category-item {
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .category-item.active {
+            background: rgba(255,255,255,0.2);
+            font-weight: bold;
+        }
+        
+        .category-item i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        
+        /* 右侧内容区域样式 */
+        .content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .category-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #b30000;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .resource-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .resource-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .resource-icon {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #b30000, #8e0000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+        
+        .resource-info {
+            padding: 20px;
+        }
+        
+        .resource-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .resource-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .resource-link {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #b30000;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+        
+        .resource-link:hover {
+            background: #8e0000;
+        }
+        
+        /* 移动端响应式 */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            background: #b30000;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle" id="menuToggle">☰</div>
+    
+    <div class="container">
+        <!-- 左侧分类导航 -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <h1>王者荣耀资源导航</h1>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索资源...">
+            </div>
+            
+            <div class="categories">
+                <div class="category-item active" data-category="official">
+                    <i>🏢</i> 官方平台
+                </div>
+                <div class="category-item" data-category="video">
+                    <i>🎬</i> 优秀主播
+                </div>
+                <div class="category-item" data-category="guide">
+                    <i>📚</i> 攻略教学
+                </div>
+                <div class="category-item" data-category="community">
+                    <i>👥</i> 社区论坛
+                </div>
+<div class="category-item" data-category="html">
+                    <i>🌐</i> 我们的网站
+                </div>
+	<div class="category-item active" data-category="help">
+                    <i>(●'◡'●)</i> 支持我们
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧内容区域 -->
+        <div class="content">
+            <h2 class="category-title" id="categoryTitle">官方平台</h2>
+            
+            <div class="resources-grid" id="resourcesGrid">
+                <!-- 资源卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 资源数据
+        const resources = {
+            official: [
+                {
+                    name: "王者荣耀官网",
+                    url: "https://pvp.qq.com",
+                    desc: "官方新闻、版本更新、活动中心",
+                    icon: "🏢"
+                },
+                {
+                    name: "王者营地",
+                    url: "https://yingdi.qq.com/",
+                    desc: "官方助手，查战绩看攻略",
+                    icon: "📱"
+                },
+            
+                {
+                    name: "测试服资格申请",
+                    url: "https://pvp.qq.com/cp/a20161115tyf/page1.shtml",
+                    desc: "可以率先体验到爆料内容",
+                    icon: "💡"
+                }
+            ],
+            video: [
+                {
+                    name: "B站史上醉",
+                    url: "https://space.bilibili.com/1767112114?spm_id_from=333.337.0.0",
+                    desc: "最先带来更新资料，也会带来一些攻略和大事",
+                    icon: "📺"
+                },
+                {
+                    name: "B站大盗",
+                    url: "https://space.bilibili.com/29764228?spm_id_from=333.337.0.0",
+                    desc: "新鲜事我来报，未来大事早知道",
+                    icon: "🎥"
+                },
+                
+           ],
+            guide: [
+                {
+                    name: "王者荣耀官方攻略",
+                    url: "https://bbs.nga.cn/thread.php?fid=540",
+                    desc: "官方攻略、英雄解析",
+                    icon: "📝"
+                },
+                {
+                    name: "游侠攻略",
+                    url: "https://gl.ali213.net/m/84167/",
+                    desc: "攻略大全、英雄解析",
+                    icon: "📖"
+                },
+               
+            ],
+           
+            community: [
+                {
+                    name: "王者荣耀贴吧",
+                    url: "https://tieba.baidu.com/f?kw=王者荣耀",
+                    desc: "百度贴吧玩家社区",
+                    icon: "👥"
+                },
+ {
+                    name: "taptap论坛",
+                    url: "https://www.taptap.cn/app/2301/topic",
+                    desc: "taptap玩家社区",
+                    icon: "(｡･∀･)ﾉﾞ嗨"
+                },
+               
+            ],
+	html:[
+	 {
+                    name: "单挑规则",
+                    url: "https://syqdsg.github.io/wzdtrules",
+                    desc: "求三联",
+                    icon: "❗"
+                },
+
+	],
+	help:[
+	 {
+                    name: "我的bilibili",
+                    url: "https://space.bilibili.com/3493298769496252?spm_id_from=333.1387.0.0",
+                    desc: "求三联",
+                    icon: "🤗"
+                },
+
+	]
+        };
+
+        // DOM元素
+        const categoryItems = document.querySelectorAll('.category-item');
+        const resourcesGrid = document.getElementById('resourcesGrid');
+        const categoryTitle = document.getElementById('categoryTitle');
+        const searchInput = document.getElementById('searchInput');
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+
+        // 当前激活的分类
+        let activeCategory = 'official';
+
+        // 初始化页面
+        function initPage() {
+            // 设置默认分类
+            setActiveCategory(activeCategory);
+            renderResources(resources[activeCategory]);
+            
+            // 添加分类点击事件
+            categoryItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const category = item.getAttribute('data-category');
+                    setActiveCategory(category);
+                    renderResources(resources[category]);
+                });
+            });
+            
+            // 添加搜索事件
+            searchInput.addEventListener('input', handleSearch);
+            
+            // 移动端菜单切换
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+        }
+
+        // 设置激活的分类
+        function setActiveCategory(category) {
+            // 移除所有激活状态
+            categoryItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 设置当前激活项
+            document.querySelector(`.category-item[data-category="${category}"]`).classList.add('active');
+            
+            // 更新标题
+            categoryTitle.textContent = document.querySelector(`.category-item[data-category="${category}"]`).textContent.trim();
+            
+            // 更新当前激活分类
+            activeCategory = category;
+        }
+
+        // 渲染资源列表
+        function renderResources(resourceList) {
+            resourcesGrid.innerHTML = '';
+            
+            resourceList.forEach(resource => {
+                const card = document.createElement('div');
+                card.className = 'resource-card';
+                
+                card.innerHTML = `
+                    <div class="resource-icon">${resource.icon}</div>
+                    <div class="resource-info">
+                        <div class="resource-name">${resource.name}</div>
+                        <div class="resource-desc">${resource.desc}</div>
+                        <a href="${resource.url}" target="_blank" class="resource-link">访问网站</a>
+                    </div>
+                `;
+                
+                resourcesGrid.appendChild(card);
+            });
+        }
+
+        // 处理搜索
+        function handleSearch() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            
+            if (!searchTerm) {
+                renderResources(resources[activeCategory]);
+                return;
+            }
+            
+            // 搜索所有分类的资源
+            const allResources = Object.values(resources).flat();
+            const filteredResources = allResources.filter(resource => 
+                resource.name.toLowerCase().includes(searchTerm) || 
+                resource.desc.toLowerCase().includes(searchTerm)
+            );
+            
+            // 渲染搜索结果
+            resourcesGrid.innerHTML = '';
+            
+            if (filteredResources.length === 0) {
+                resourcesGrid.innerHTML = '<div class="no-results">没有找到匹配的资源</div>';
+                return;
+            }
+            
+            filteredResources.forEach(resource => {
+                const card = document.createElement('div');
+                card.className = 'resource-card';
+                
+                card.innerHTML = `
+                    <div class="resource-icon">${resource.icon}</div>
+                    <div class="resource-info">
+                        <div class="resource-name">${resource.name}</div>
+                        <div class="resource-desc">${resource.desc}</div>
+                        <a href="${resource.url}" target="_blank" class="resource-link">访问网站</a>
+                    </div>
+                `;
+                
+                resourcesGrid.appendChild(card);
+            });
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
